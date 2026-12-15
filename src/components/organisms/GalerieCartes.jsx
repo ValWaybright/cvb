@@ -1,119 +1,18 @@
 import { useState, useEffect, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import{ Svg, IconEdit, IconTrash, IconImageOff, IconLayers,
-    IconHash, IconStack, IconInbox, IconClose, IconText, IconTerre, IconEau, IconFeu, IconVent, 
-    IconLumiere, IconTenebres, IconDivin} from "../atoms/Icons";
+import {
+  IconEdit, IconTrash, IconLayers, IconHash,
+  IconStack, IconInbox, IconClose, IconText,
+} from "../atoms/Icons";
+import AttributBadge from "../molecules/AttributBadge";
+import CarteImage from "../molecules/CarteImage";
+import DetailRow from "../molecules/DetailRow";
+import QuantiteBadge from "../molecules/QuantiteBadge";
+import StatBadges from "../molecules/StatBadges";
+import CarteCard from "./CarteCard";
+import { getTypes } from "../../utils/carte";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:4242";
-
-
-
-const ATTRIBUTS = {
-  TERRE: { label: "Terre", Icon: IconTerre },
-  EAU: { label: "Eau", Icon: IconEau },
-  FEU: { label: "Feu", Icon: IconFeu },
-  VENT: { label: "Vent", Icon: IconVent },
-  LUMIERE: { label: "Lumière", Icon: IconLumiere },
-  TENEBRES: { label: "Ténèbres", Icon: IconTenebres },
-  DIVIN: { label: "Divin", Icon: IconDivin },
-};
-
-function AttributBadge({ attribut, className = "", iconClassName = "h-4 w-4" }) {
-  const attr = ATTRIBUTS[attribut?.toUpperCase()];
-  if (!attr) return null;
-  const { Icon, label } = attr;
-
-  return (
-    <span
-      title={label}
-      className={`flex items-center justify-center rounded-full border border-neutral-200 bg-white/90 text-neutral-700 shadow-sm backdrop-blur ${className}`}
-    >
-      <Icon className={iconClassName} />
-      <span className="sr-only">{label}</span>
-    </span>
-  );
-}
-
-function CarteImage({ src, alt, className, fallbackClassName }) {
-  const [failed, setFailed] = useState(false);
-
-  if (!src || failed) return <IconImageOff className={fallbackClassName} />;
-
-  return (
-    <img
-      src={src}
-      alt={alt}
-      loading="lazy"
-      className={className}
-      onError={() => setFailed(true)}
-    />
-  );
-}
-
-function StatBadges({ carte }) {
-  const stats = [
-    ["Niv.", carte.niveau],
-    ["Rang", carte.rang],
-    ["Lien", carte.lien],
-  ].filter(([, value]) => value);
-
-  if (stats.length === 0) return null;
-
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {stats.map(([label, value]) => (
-        <span
-          key={label}
-          className="rounded-md bg-neutral-900 px-2 py-0.5 text-[11px] font-semibold text-white"
-        >
-          {label} {value}
-        </span>
-      ))}
-    </div>
-  );
-}
-
-function QuantiteBadge({ quantite }) {
-  if (!(quantite > 0)) return null;
-
-  return (
-    <span className="mt-1.5 inline-block rounded-full border border-neutral-200 bg-neutral-100 px-2 py-0.5 text-[11px] font-semibold text-neutral-700">
-      ×{quantite} exemplaire{quantite > 1 ? "s" : ""}
-    </span>
-  );
-}
-
-function Stat({ icon, children }) {
-  return (
-    <div className="flex items-center gap-1.5 text-xs text-neutral-600">
-      <span className="flex h-5 w-5 flex-none items-center justify-center rounded-md bg-neutral-100 text-neutral-500">
-        {icon}
-      </span>
-      <span className="truncate">{children}</span>
-    </div>
-  );
-}
-
-function DetailRow({ icon, label, value }) {
-  if (!value) return null;
-
-  return (
-    <div className="flex items-start gap-2.5 py-2.5">
-      <span className="mt-0.5 flex h-6 w-6 flex-none items-center justify-center rounded-md bg-neutral-100 text-neutral-500">
-        {icon}
-      </span>
-      <div className="min-w-0">
-        <p className="text-[10.5px] font-semibold uppercase tracking-wider text-neutral-400">
-          {label}
-        </p>
-        <p className="text-sm leading-relaxed text-neutral-800">{value}</p>
-      </div>
-    </div>
-  );
-}
-
-const getTypes = (carte) =>
-  [carte.type1, carte.type2, carte.type3, carte.type4].filter(Boolean).join(" / ");
 
 // ---- Modal de détail ----
 
@@ -213,7 +112,7 @@ function CarteModal({ carte, onClose, onDelete, deleting }) {
           </div>
         </div>
 
-        {/* Footer (un seul) */}
+        {/* Footer */}
         <div className="flex flex-none items-center justify-between gap-3 border-t border-neutral-100 px-6 py-4 sm:px-8">
           <button
             onClick={onClose}
@@ -245,85 +144,6 @@ function CarteModal({ carte, onClose, onDelete, deleting }) {
             </button>
           </div>
         </div>
-      </div>
-    </div>
-  );
-}
-
-// ---- Carte dans la grille ----
-
-function CarteCard({ carte, deleting, onSelect, onDelete }) {
-  const types = getTypes(carte);
-
-  return (
-    <div
-      onClick={() => onSelect(carte)}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        // Ignore les touches venant des boutons enfants (ex : supprimer)
-        if (e.target !== e.currentTarget) return;
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onSelect(carte);
-        }
-      }}
-      className="group relative flex cursor-pointer flex-col overflow-hidden rounded-[22px] border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_24px_-16px_rgba(0,0,0,0.18)] transition hover:-translate-y-0.5 hover:shadow-[0_1px_2px_rgba(0,0,0,0.04),0_20px_32px_-16px_rgba(0,0,0,0.22)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
-    >
-      {/* Image */}
-      <div className="relative flex h-40 items-center justify-center overflow-hidden border-b border-neutral-100 bg-neutral-50">
-        <CarteImage
-          key={carte.image_url}
-          src={carte.image_url}
-          alt={carte.nom}
-          className="h-full w-full object-cover"
-          fallbackClassName="h-7 w-7 text-neutral-300"
-        />
-
-        <AttributBadge
-          attribut={carte.attribut}
-          className="absolute right-2.5 top-2.5 h-7 w-7"
-          iconClassName="h-3.5 w-3.5"
-        />
-
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onDelete(carte.id);
-          }}
-          disabled={deleting}
-          aria-label={`Supprimer ${carte.nom}`}
-          className="absolute left-2.5 top-2.5 flex h-7 w-7 items-center justify-center rounded-full border border-neutral-200 bg-white/90 text-neutral-500 opacity-0 shadow-sm backdrop-blur transition hover:border-neutral-900 hover:text-neutral-900 focus-visible:opacity-100 group-hover:opacity-100 disabled:opacity-60"
-        >
-          {deleting ? (
-            <span className="h-3 w-3 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-900" />
-          ) : (
-            <IconTrash className="h-3.5 w-3.5" />
-          )}
-        </button>
-      </div>
-
-      {/* Contenu */}
-      <div className="flex flex-1 flex-col gap-3 p-4">
-        <div>
-          <h3 className="truncate text-sm font-semibold text-neutral-900">{carte.nom}</h3>
-          <p className="mt-0.5 flex items-center gap-1 text-[11px] font-medium uppercase tracking-wider text-neutral-400">
-            <IconHash className="h-3 w-3" />
-            {carte.reference}
-          </p>
-          <QuantiteBadge quantite={carte.quantite} />
-        </div>
-
-        {types && <Stat icon={<IconLayers className="h-3 w-3" />}>{types}</Stat>}
-
-        <StatBadges carte={carte} />
-
-        {carte.effet && (
-          <p className="line-clamp-3 border-t border-neutral-100 pt-2.5 text-xs leading-relaxed text-neutral-500">
-            <IconStack className="mr-1 inline h-3 w-3 -translate-y-px text-neutral-400" />
-            {carte.effet}
-          </p>
-        )}
       </div>
     </div>
   );
@@ -412,9 +232,14 @@ function GalerieCartes() {
   return (
     <div className="min-h-screen px-4 py-10 sm:py-16">
       <div className="mx-auto w-full max-w-6xl">
-        <div className="mb-8 flex items-end justify-between">
-          <input type="search" placeholder="Rechercher une carte..." className="w-full rounded-full border border-neutral-200 bg-white/90 px-4 py-2 text-sm text-neutral-700 shadow-sm backdrop-blur transition focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900 sm:max-w-xs" />
-          <span className="text-sm text-neutral-400">
+        <div className="mb-8 flex items-end justify-between gap-4">
+          <input
+            type="search"
+            placeholder="Rechercher une carte..."
+            aria-label="Rechercher une carte"
+            className="w-full rounded-full border border-neutral-200 bg-white/90 px-4 py-2 text-sm text-neutral-700 shadow-sm backdrop-blur transition focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900 sm:max-w-xs"
+          />
+          <span className="flex-none text-sm text-neutral-400">
             {cartes.length} carte{cartes.length > 1 ? "s" : ""}
           </span>
         </div>
